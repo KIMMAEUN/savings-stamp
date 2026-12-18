@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>저축 도장판</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap">
+<script>if(location.pathname.endsWith('/'))location.replace('index.html')</script>
+<link rel="manifest" href="saver.webmanifest">
+<link rel="apple-touch-icon" href="icon-saver-192.png">
+<link rel="icon" href="icon-saver-192.png">
+<meta name="apple-mobile-web-app-title" content="저축 도장판">
+<meta name="theme-color" content="#ffb9cc">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="saver">
+<header><div class="in">
+  <div class="top"><span class="num tag" id="adminTag" hidden>관리자 페이지</span><button class="sub" id="install" hidden>앱 설치</button><button class="sub" id="enter" hidden>비밀번호 넣고 들어가기</button><button class="sub" id="leave" hidden>관리자 나가기</button></div>
+  <div class="hero">
+    <div>
+      <h1 id="title">저축 도장판</h1>
+      <span class="num count"><span id="cnt">–</span><small> / 84회</small></span>
+      <p class="money"><b id="sum">–</b> 모았어요</p>
+      <p class="facts" id="facts">매월 6만원, 84회를 채우면 504만원</p>
+      <div class="acts" id="adminActs" hidden>
+        <button class="main" id="stampNext" disabled>불러오는 중</button>
+        <button class="sub" id="stampAll" hidden></button>
+        <button class="sub" id="copy">현황 글 복사</button>
+        <button class="sub" id="rename">이름 정하기</button>
+        <button class="sub" id="pinChange">비밀번호 바꾸기</button>
+      </div>
+      <p id="note" role="status">도장판을 불러오고 있어요.</p>
+    </div>
+    <svg class="pig" viewBox="0 0 400 320" role="img" aria-label="저축한 만큼 차오르는 돼지저금통">
+      <defs><clipPath id="belly"><ellipse cx="205" cy="185" rx="140" ry="102"/></clipPath></defs>
+      <ellipse cx="205" cy="300" rx="140" ry="12" fill="#571a33" opacity=".16"/>
+      <path d="M340 165c30-8 38 22 18 26s-18-22 6-20" fill="none" stroke="#e5658d" stroke-width="9" stroke-linecap="round"/>
+      <g fill="#e5658d"><rect x="112" y="250" width="42" height="50" rx="17"/><rect x="252" y="250" width="42" height="50" rx="17"/></g>
+      <path d="M92 118C70 78 80 52 96 52c22 0 48 22 54 46Z" fill="#e5658d"/>
+      <ellipse cx="205" cy="185" rx="140" ry="102" fill="#fff3f6"/>
+      <g clip-path="url(#belly)">
+        <g id="fill" style="transform:translateY(204px)"><path d="M50 92q28-14 56 0t56 0 56 0 56 0 56 0 56 0V300H50Z" fill="#ffcf3f"/><g fill="#f2ae1c"><circle cx="150" cy="150" r="13"/><circle cx="230" cy="125" r="11"/><circle cx="280" cy="185" r="14"/><circle cx="195" cy="205" r="12"/><circle cx="125" cy="215" r="11"/><circle cx="250" cy="245" r="12"/></g></g>
+        <path d="M65 185a140 102 0 0 0 280 0q-40 72-140 72T65 185Z" fill="#e5658d" opacity=".18"/>
+      </g>
+      <ellipse cx="205" cy="185" rx="140" ry="102" fill="none" stroke="#f083a4" stroke-width="13"/>
+      <path d="M150 90q-8-34 10-42 24 4 38 34Z" fill="#f083a4"/>
+      <rect x="215" y="76" width="62" height="11" rx="5.5" fill="#571a33"/>
+      <g><circle cx="246" cy="38" r="27" fill="#ffcf3f" stroke="#e79c10" stroke-width="5"/><path d="m234 30 6 18 6-15 6 15 6-18M231 38h30" fill="none" stroke="#a8650a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <ellipse cx="92" cy="190" rx="35" ry="27" fill="#f083a4"/><g fill="#8d2b4e"><ellipse cx="81" cy="190" rx="5" ry="8"/><ellipse cx="102" cy="190" rx="5" ry="8"/></g>
+      <circle cx="113" cy="149" r="8" fill="#571a33"/><circle cx="116" cy="146" r="2.6" fill="#fff"/>
+      <ellipse cx="148" cy="180" rx="15" ry="9" fill="#ff8fb0" opacity=".75"/>
+    </svg>
+  </div>
+</div></header>
+
+
+<main class="in" id="board"></main>
+
+<dialog id="dlg" aria-labelledby="dT"><form id="dF">
+  <h2 id="dT"></h2>
+  <div id="dEdit"><label for="dDate">납입한 날<input id="dDate" type="date" required></label>
+  <label for="dMemo">한마디 (선택)<input id="dMemo" maxlength="60" placeholder="예: 이번 달도 고마워!"></label></div>
+  <p id="dRead"></p>
+  <div class="row"><button class="main" id="dSave">저장</button><button class="sub" type="button" id="dDel">도장 지우기</button><button class="sub" type="button" id="dClose">닫기</button></div>
+</form></dialog>
+<dialog id="nDlg" aria-labelledby="nT"><form id="nF">
+  <h2 id="nT">누구의 도장판인가요?</h2>
+  <label for="nName">납입인 이름 또는 별명<input id="nName" maxlength="12"></label>
+  <div class="row"><button class="main">저장</button><button class="sub" type="button" id="nClose">닫기</button></div>
+</form></dialog>
+<dialog id="pDlg" aria-labelledby="pT"><form id="pF">
+  <h2 id="pT"></h2><p id="pHelp"></p>
+  <label for="pPass">관리자 비밀번호<input id="pPass" type="password" autocomplete="off" maxlength="40" required></label>
+  <label for="pPass2" id="pL2">한 번 더 입력<input id="pPass2" type="password" autocomplete="off" maxlength="40"></label>
+  <p id="pErr" role="alert"></p>
+  <div class="row"><button class="main" id="pOk"></button><button class="sub" type="button" id="pClose">닫기</button></div>
+</form></dialog>
+<dialog id="iDlg" aria-labelledby="iT">
+  <h2 id="iT">홈 화면에 앱으로 설치하기</h2>
+  <p id="iHow"></p>
+  <div class="row"><button class="main" type="button" id="iClose">알겠어요</button></div>
+</dialog>
+<div id="toast" role="status" hidden><span id="tMsg"></span><button id="tUndo" hidden>되돌리기</button></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

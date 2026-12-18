@@ -1,0 +1,38 @@
+{
+  "id": "./index.html",
+  "name": "저축 도장판",
+  "short_name": "저축 도장판",
+  "lang": "ko",
+  "start_url": "./index.html",
+  "scope": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff1bd",
+  "theme_color": "#ffb9cc",
+  "icons": [
+    {
+      "src": "icon-saver-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-saver-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-saver-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-saver-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
