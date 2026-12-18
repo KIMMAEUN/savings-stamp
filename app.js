@@ -89,17 +89,28 @@ async function write(list){
   }
   return ok;
 }
-async function stamp(ns){
-  if(!admin()||!ready)return;
+async function stamp(ns,memo=''){
+  if(!admin()||!ready)return [];
   ns=ns.filter(n=>!data[n]);
-  const ok=await write(ns.map(n=>[n,{n,date:today(),memo:''}]));
+  const ok=await write(ns.map(n=>[n,{n,date:today(),memo}]));
   if(ok.length&&ok.length===ns.length)toast(ok.length>1?`${ok.length}칸에 도장을 찍었어요.`:`${label(ok[0])} ${ok[0]}회 도장 쾅!`,()=>write(ok.map(n=>[n,null])));
+  return ok;
 }
-let cur=0;
+let cur=0, fresh=false;
+// 빈칸: 한마디를 적고 도장 찍기
+function askStamp(n,memo=''){
+  if(!admin()||!ready||dead)return;
+  cur=n;fresh=true;
+  $('dT').textContent=`${label(n)} · ${n}회`;
+  $('dEdit').hidden=$('dSave').hidden=false;$('dDel').hidden=$('dRead').hidden=true;
+  $('dDate').parentElement.hidden=$('dDate').disabled=true;
+  $('dMemo').value=memo;$('dSave').textContent='도장 찍기';
+  $('dlg').showModal();$('dSave').focus();
+}
 function tap(n){
   if(!ready)return;
-  if(!data[n])return stamp([n]);
-  cur=n;const d=data[n],a=admin();
+  if(!data[n])return askStamp(n);
+  cur=n;fresh=false;$('dDate').parentElement.hidden=false;$('dSave').textContent='저장';const d=data[n],a=admin();
   $('dT').textContent=`${label(n)} · ${n}회`;
   $('dEdit').hidden=$('dSave').hidden=$('dDel').hidden=!a;$('dRead').hidden=a;
   $('dDate').disabled=!a;
@@ -108,11 +119,17 @@ function tap(n){
   $('dlg').showModal();
 }
 $('dF').onsubmit=async e=>{e.preventDefault();if(!admin())return $('dlg').close();
+  if(fresh){
+    const n=cur,memo=$('dMemo').value.trim();$('dlg').close();
+    if(data[n])return toast('이미 도장이 찍혀 있어요.');
+    if(!(await stamp([n],memo)).length&&!data[n])askStamp(n,memo);
+    return;
+  }
   const ok=await write([[cur,{n:cur,date:$('dDate').value,memo:$('dMemo').value.trim()}]]);if(ok.length){$('dlg').close();toast('저장했어요.')}};
 $('dDel').onclick=async()=>{const n=cur,old={...data[n]};$('dlg').close();
   if((await write([[n,null]])).length)toast(`${n}회 도장을 지웠어요.`,()=>write([[n,old]]))};
 $('dClose').onclick=()=>$('dlg').close();
-$('stampNext').onclick=()=>{const o=open();if(o.length)stamp([o[0]])};
+$('stampNext').onclick=()=>{const o=open();if(o.length)askStamp(o[0])};
 $('stampAll').onclick=()=>stamp(open().filter(n=>n<=nowN()));
 $('rename').onclick=()=>{$('nName').value=name;$('nDlg').showModal()};
 $('nClose').onclick=()=>$('nDlg').close();
@@ -127,10 +144,15 @@ $('copy').onclick=async()=>{
 // 관리자 로그인: 비밀번호 확인은 Firebase가 하고, 이 코드에는 비밀번호가 없음
 const go=v=>{view=v;$('toast').hidden=true;render();scrollTo(0,0)};
 let mode='';
+// 숫자 4자리는 Firebase 최소 길이(6자)에 맞게 뒤에 글자를 붙여 보냄
+const full=v=>/^\d{4}$/.test(v)?v+'-stamp':v;
+// 이 기기에서 4자리를 쓰면 숫자 키패드를 띄움
+const pad4={get(){try{return localStorage.getItem('pin4')==='1'}catch(_){return false}},set(v){try{localStorage.setItem('pin4',/^\d{4}$/.test(v)?'1':'0')}catch(_){}}};
 function askPin(m){
   mode=m;const set=m==='change';
   $('pT').textContent=set?'새 비밀번호 정하기':'관리자 페이지 들어가기';
-  $('pHelp').textContent=set?'8자 이상으로 정해 주세요.':'';
+  $('pHelp').textContent=set?'숫자 4자리 또는 6자 이상으로 정해 주세요.':'';
+  for(const i of['pPass','pPass2'])$(i).inputMode=!set&&pad4.get()?'numeric':'text';
   $('pL2').hidden=!set;$('pPass2').required=set;$('pOk').textContent=set?'저장':'들어가기';
   $('pPass').value=$('pPass2').value=$('pErr').textContent='';
   $('pDlg').showModal();$('pPass').focus();
@@ -140,12 +162,12 @@ $('pinChange').onclick=()=>{if(admin())askPin('change')};
 $('pF').onsubmit=async e=>{e.preventDefault();
   const v=$('pPass').value;$('pOk').disabled=true;$('pErr').textContent='';
   try{
-    if(mode==='check'){await auth.signInWithEmailAndPassword(ADMIN_EMAIL,v);$('pDlg').close()}
-    else if(v.length<8)$('pErr').textContent='8자 이상으로 정해 주세요.';
+    if(mode==='check'){await auth.signInWithEmailAndPassword(ADMIN_EMAIL,full(v));pad4.set(v);$('pDlg').close()}
+    else if(full(v).length<6)$('pErr').textContent='숫자 4자리 또는 6자 이상으로 정해 주세요.';
     else if(v!==$('pPass2').value)$('pErr').textContent='두 비밀번호가 서로 달라요.';
-    else{await auth.currentUser.updatePassword(v);$('pDlg').close();toast('비밀번호를 바꿨어요.')}
+    else{await auth.currentUser.updatePassword(full(v));pad4.set(v);$('pDlg').close();toast('비밀번호를 바꿨어요.')}
   }catch(x){
-    const c=x&&x.code;
+    const c=x&&x.code;if(mode==='check'){pad4.set('');$('pPass').inputMode='text'}
     $('pErr').textContent=c==='auth/too-many-requests'?'여러 번 틀려서 잠시 막혔어요. 조금 뒤에 다시 해 주세요.'
       :c==='auth/network-request-failed'?'인터넷 연결을 확인해 주세요.'
       :c==='auth/requires-recent-login'?'관리자 나가기를 누르고 다시 들어온 뒤 바꿔 주세요.'
